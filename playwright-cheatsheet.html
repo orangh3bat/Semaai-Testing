@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Playwright TypeScript Cheatsheet — Offline Lengkap</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-elevated: #111827;
+      --bg-card: #151e2e;
+      --bg-code: #0d1320;
+      --border: #243047;
+      --border-hover: #3b4f73;
+      --text: #e6edf7;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.12);
+      --accent-2: #60a5fa;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --success: #34d399;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --tok-kw: #c084fc;
+      --tok-str: #34d399;
+      --tok-fn: #60a5fa;
+      --tok-cmt: #64748b;
+      --tok-num: #fbbf24;
+      --tok-prop: #f472b6;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6fb;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-code: #0f172a;
+      --border: #dbe3f0;
+      --border-hover: #94a3b8;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #0d9488;
+      --accent-soft: rgba(13, 148, 136, 0.1);
+      --accent-2: #2563eb;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --success: #059669;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2dd4bf, #3b82f6);
+      display: grid;
+      place-items: center;
+      color: #08101c;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .offline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.72rem;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 560px;
+      justify-content: flex-end;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 9px 64px 9px 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    #searchInput:focus {
+      border-color: var(--accent);
+    }
+
+    .kbd-hint {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--border-hover);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 10px 20px 14px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .pill:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 20px 60px;
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .quick-tip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .quick-tip strong { color: var(--text); }
+
+    .section-block {
+      margin-bottom: 34px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-count {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 500px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .card-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .code-wrap {
+      position: relative;
+      background: var(--bg-code);
+      border: 1px solid #1e293b;
+      border-radius: 9px;
+      overflow: hidden;
+      margin-top: auto;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .copy-btn.copied {
+      background: var(--success);
+      border-color: var(--success);
+      color: #052e16;
+    }
+
+    pre {
+      padding: 13px 14px;
+      overflow-x: auto;
+      font-size: 0.81rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+      tab-size: 2;
+    }
+
+    .tok-kw { color: var(--tok-kw); }
+    .tok-str { color: var(--tok-str); }
+    .tok-fn { color: var(--tok-fn); }
+    .tok-cmt { color: var(--tok-cmt); font-style: italic; }
+    .tok-num { color: var(--tok-num); }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 20px;
+      border-top: 1px solid var(--border);
+      color: var(--text-dim);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">PW</div>
+        <div>
+          <h1>Playwright TypeScript Cheatsheet</h1>
+          <div class="brand-sub">
+            <span class="offline-badge">● 100% Offline</span>
+            <span>Referensi lengkap Locator, Action, Cek State, Assertion, Network & CLI</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Cari: cek value, editable, klik, upload, mock..." autocomplete="off" />
+          <span class="kbd-hint">/</span>
+        </div>
+        <button id="themeToggle" class="btn-icon" type="button" title="Ganti Tema">
+          <span id="themeLabel">☀️ Light</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="filter-bar" id="filterBar" aria-label="Filter Kategori"></nav>
+  </header>
+
+  <main class="container">
+    <div class="quick-tip">
+      <strong>Tips Penting Playwright:</strong> Hampir semua aksi (<code>click</code>, <code>fill</code>, <code>check</code>) dan <code>expect(locator)</code> sudah memiliki <strong>auto-waiting</strong>. Gunakan <code>expect(locator).toBeEditable()</code> / <code>toBeEnabled()</code> untuk validasi test, atau <code>await locator.isEditable()</code> / <code>isEnabled()</code> jika butuh nilai boolean untuk kondisi <code>if/else</code>.
+    </div>
+
+    <div class="stats-row">
+      <span id="resultStats">Memuat...</span>
+      <span>Tekan <code>/</code> untuk cari cepat &bull; Klik <strong>Copy</strong> pada kode untuk menyalin</span>
+    </div>
+
+    <div id="content"></div>
+  </main>
+
+  <footer>
+    Playwright TypeScript Offline Cheatsheet &mdash; Tanpa internet, tanpa CDN eksternal. Simpan atau buka langsung lewat browser kapan saja.
+  </footer>
+
+  <script>
+    const CHEATSHEET = [
+      {
+        id: "state-checks",
+        title: "1. Cek Value, Cek Bisa Diklik / Diketiknya & State Elemen",
+        items: [
+          {
+            title: "Cek apakah input bisa diketik (Editable)",
+            tag: "isEditable",
+            desc: "Mengembalikan boolean true jika elemen tidak disabled dan tidak readonly (bisa diketik). Untuk assertion gunakan toBeEditable().",
+            keywords: "cek ketik type editable readonly disabled input",
+            code: `// Ambil boolean (untuk if/else)
+const bisaKetik = await page.getByLabel('Email').isEditable();
+if (bisaKetik) {
+  await page.getByLabel('Email').fill('user@example.com');
+}
+
+// Assertion otomatis menunggu sampai bisa diketik
+await expect(page.getByLabel('Email')).toBeEditable();
+await expect(page.getByLabel('Kode')).not.toBeEditable();`
+          },
+          {
+            title: "Cek apakah tombol/elemen bisa diklik (Enabled & Visible)",
+            tag: "isEnabled",
+            desc: "Cek apakah elemen aktif (tidak disabled) dan terlihat. Jika disabled, isEnabled() bernilai false.",
+            keywords: "cek klik click enabled disabled button tombol",
+            code: `const tombol = page.getByRole('button', { name: 'Simpan' });
+
+// Cek boolean
+const aktif = await tombol.isEnabled();
+const tampil = await tombol.isVisible();
+if (aktif && tampil) {
+  await tombol.click();
+}
+
+// Assertion (direkomendasikan untuk test)
+await expect(tombol).toBeEnabled();
+await expect(tombol).toBeVisible();
+await expect(tombol).toBeDisabled();`
+          },
+          {
+            title: "Ambil & Cek Value Input (inputValue)",
+            tag: "inputValue",
+            desc: "Membaca nilai saat ini di dalam <input>, <textarea>, atau <select>.",
+            keywords: "cek value ambil nilai input textarea select get value",
+            code: `const inputNama = page.getByLabel('Nama');
+
+// Ambil string value
+const nilai = await inputNama.inputValue();
+console.log('Isi input:', nilai);
+
+// Assertion value persis atau regex
+await expect(inputNama).toHaveValue('Willem');
+await expect(inputNama).toHaveValue(/willem/i);
+await expect(inputNama).toBeEmpty();`
+          },
+          {
+            title: "Ambil & Cek Teks Elemen (textContent vs innerText)",
+            tag: "Text",
+            desc: "innerText() hanya mengambil teks yang terlihat oleh user; textContent() mengambil semua teks termasuk yang tersembunyi.",
+            keywords: "cek text ambil teks innerText textContent label div span",
+            code: `const judul = page.locator('h1');
+
+const teksTampil = await judul.innerText();
+const semuaTeks = await judul.textContent();
+
+// Ambil semua teks dari list elemen
+const semuaItem = await page.locator('.item-nama').allInnerTexts();
+
+// Assertion
+await expect(judul).toHaveText('Dashboard');
+await expect(judul).toContainText('Dash');`
+          },
+          {
+            title: "Cek Status Checkbox / Radio (isChecked)",
+            tag: "isChecked",
+            desc: "Mengecek apakah checkbox atau radio button sedang tercentang.",
+            keywords: "cek checkbox radio checked centang toggle",
+            code: `const setuju = page.getByLabel('Saya setuju');
+
+const sudahCentang = await setuju.isChecked();
+if (!sudahCentang) {
+  await setuju.check();
+}
+
+// Assertion
+await expect(setuju).toBeChecked();
+await expect(setuju).not.toBeChecked();`
+          },
+          {
+            title: "Cek Visibility, Hidden & Keberadaan di DOM",
+            tag: "Visibility",
+            desc: "Bedakan antara tidak terlihat (hidden) dan benar-benar tidak ada di DOM (count === 0 / not.toBeAttached).",
+            keywords: "visible hidden tampil sembunyi ada di dom attached count",
+            code: `const modal = page.getByRole('dialog');
+
+const terlihat = await modal.isVisible();
+const tersembunyi = await modal.isHidden();
+const jumlahDiDOM = await modal.count();
+
+await expect(modal).toBeVisible();
+await expect(modal).toBeHidden();
+await expect(modal).toBeAttached(); // ada di DOM walau hidden
+await expect(modal).toHaveCount(0); // tidak ada di DOM`
+          },
+          {
+            title: "Cek Attribute, Class, CSS & Ukuran Elemen",
+            tag: "Attribute",
+            desc: "Membaca nilai href, data-*, class, style CSS, atau posisi koordinat boundingBox.",
+            keywords: "attribute class css style href src disabled readonly boundingBox",
+            code: `const link = page.getByRole('link', { name: 'Docs' });
+
+const href = await link.getAttribute('href');
+const box = await link.boundingBox(); // { x, y, width, height } atau null
+
+await expect(link).toHaveAttribute('href', '/docs');
+await expect(link).toHaveClass(/btn-primary/);
+await expect(link).toContainClass('active');
+await expect(link).toHaveCSS('display', 'inline-flex');`
+          },
+          {
+            title: "Cek apakah halaman/elemen punya Scroll / Fokus",
+            tag: "Focus",
+            desc: "Mengecek apakah elemen sedang fokus atau halaman bisa di-scroll.",
+            keywords: "focus fokus scroll aktif activeElement",
+            code: `const search = page.getByPlaceholder('Cari...');
+await search.focus();
+await expect(search).toBeFocused();
+
+// Cek apakah elemen bisa di-scroll secara vertikal
+const scrollable = await page.locator('.panel').evaluate(
+  el => el.scrollHeight > el.clientHeight
+);`
+          }
+        ]
+      },
+      {
+        id: "locators",
+        title: "2. Locators (Mencari Elemen)",
+        items: [
+          {
+            title: "User-Facing Locators (Rekomendasi Utama)",
+            tag: "Best Practice",
+            desc: "Cari elemen berdasarkan cara pengguna melihatnya: role, label, text, placeholder, test-id.",
+            keywords: "getByRole getByText getByLabel getByPlaceholder getByTestId locator",
+            code: `await page.getByRole('button', { name: 'Submit' }).click();
+await page.getByRole('textbox', { name: 'Username' }).fill('admin');
+await page.getByLabel('Password').fill('rahasia');
+await page.getByPlaceholder('Masukkan email...').fill('a@b.com');
+await page.getByText('Selamat datang', { exact: true }).waitFor();
+await page.getByAltText('Logo Perusahaan').click();
+await page.getByTitle('Tutup').click();
+await page.getByTestId('checkout-btn').click();`
+          },
+          {
+            title: "CSS, XPath & Chaining Locator",
+            tag: "Selector",
+            desc: "Gunakan locator() untuk CSS atau XPath, lalu rantai untuk mempersempit pencarian.",
+            keywords: "css xpath locator chain parent child",
+            code: `// CSS Selector
+const card = page.locator('div.product-card');
+// XPath
+const row = page.locator('//tr[contains(., "Faktur 001")]');
+
+// Chaining (mencari di dalam elemen tertentu)
+await card.getByRole('button', { name: 'Beli' }).click();`
+          },
+          {
+            title: "Filter, Index (.first, .last, .nth) & Kombinasi",
+            tag: "Filter",
+            desc: "Saring daftar elemen berdasarkan teks atau elemen anak, atau ambil berdasarkan urutan.",
+            keywords: "filter has hasText first last nth and or",
+            code: `const baris = page.getByRole('row')
+  .filter({ hasText: 'Lunas' })
+  .filter({ has: page.getByRole('button', { name: 'Detail' }) });
+
+await baris.first().click();
+await baris.last().click();
+await baris.nth(2).click(); // index mulai dari 0
+
+// Kombinasi OR (salah satu muncul)
+const dialogAtauError = page.getByRole('dialog').or(page.getByText('Gagal'));
+await expect(dialogAtauError).toBeVisible();`
+          },
+          {
+            title: "Iframe / FrameLocator",
+            tag: "Iframe",
+            desc: "Berinteraksi dengan elemen di dalam <iframe> menggunakan frameLocator().",
+            keywords: "iframe frame frameLocator embed",
+            code: `const frame = page.frameLocator('iframe[name="payment-frame"]');
+await frame.getByLabel('Nomor Kartu').fill('411111111111');
+await frame.getByRole('button', { name: 'Bayar' }).click();
+
+// Nested iframe
+const inner = frame.frameLocator('iframe.otp');
+await inner.getByPlaceholder('OTP').fill('123456');`
+          }
+        ]
+      },
+      {
+        id: "actions",
+        title: "3. Actions (Klik, Ketik, Dropdown, Upload, Drag)",
+        items: [
+          {
+            title: "Berbagai Macam Klik (Click, Double, Right, Force)",
+            tag: "Click",
+            desc: "Klik kiri, klik dua kali, klik kanan, klik dengan tombol modifier, atau paksa klik.",
+            keywords: "click dblclick right click modifier shift force position",
+            code: `const btn = page.getByRole('button', { name: 'Aksi' });
+
+await btn.click(); // klik kiri normal
+await btn.dblclick(); // double click
+await btn.click({ button: 'right' }); // klik kanan
+await btn.click({ modifiers: ['Shift'] }); // Shift + Klik
+await btn.click({ position: { x: 10, y: 10 } }); // koordinat relatif
+await btn.click({ force: true }); // lewati cek actionability (hati-hati)`
+          },
+          {
+            title: "Mengetik & Keyboard (fill vs pressSequentially)",
+            tag: "Typing",
+            desc: "fill() langsung mengisi nilai (cepat). pressSequentially() mengetik huruf demi huruf (cocok untuk autocomplete/debounce).",
+            keywords: "fill type pressSequentially clear press keyboard enter",
+            code: `const input = page.getByLabel('Cari Produk');
+
+await input.fill('Laptop'); // langsung isi & trigger input event
+await input.clear(); // kosongkan input
+
+// Ketik satu per satu dengan jeda 50ms per huruf
+await input.pressSequentially('MacBook', { delay: 50 });
+
+// Tekan tombol keyboard
+await input.press('Enter');
+await page.keyboard.press('Control+a'); // atau 'Meta+a' di Mac
+await page.keyboard.press('Escape');`
+          },
+          {
+            title: "Dropdown / Select (<select>)",
+            tag: "Select",
+            desc: "Memilih opsi pada elemen <select> berdasarkan value, label, atau index.",
+            keywords: "selectOption dropdown combo box multiple",
+            code: `const negara = page.getByLabel('Negara');
+
+await negara.selectOption('ID'); // berdasarkan attribute value
+await negara.selectOption({ label: 'Indonesia' }); // berdasarkan teks
+await negara.selectOption({ index: 2 }); // berdasarkan urutan
+
+// Multiple select
+await page.getByLabel('Hobi').selectOption(['coding', 'gaming']);`
+          },
+          {
+            title: "Checkbox & Radio Button",
+            tag: "Check",
+            desc: "Gunakan check(), uncheck(), atau setChecked(boolean).",
+            keywords: "check uncheck setChecked checkbox radio",
+            code: `await page.getByLabel('Ingat saya').check();
+await page.getByLabel('Ingat saya').uncheck();
+
+// Dinamis sesuai kondisi boolean
+await page.getByLabel('Aktif').setChecked(true);
+await page.getByRole('radio', { name: 'Transfer Bank' }).check();`
+          },
+          {
+            title: "Hover, Scroll & Drag-and-Drop",
+            tag: "Mouse",
+            desc: "Arahkan kursor, scroll elemen ke layar, atau seret elemen ke target.",
+            keywords: "hover scrollIntoViewIfNeeded dragTo drag drop mouse",
+            code: `await page.getByText('Menu Utama').hover();
+await page.locator('#footer').scrollIntoViewIfNeeded();
+
+// Drag and drop
+await page.locator('#item-1').dragTo(page.locator('#dropzone'));`
+          },
+          {
+            title: "Upload & Download File",
+            tag: "Files",
+            desc: "Upload satu/banyak file ke input[type=file] dan menangkap file yang di-download.",
+            keywords: "upload download setInputFiles fileChooser saveAs",
+            code: `// Upload 1 atau beberapa file
+await page.getByLabel('Upload KTP').setInputFiles('fixtures/ktp.png');
+await page.getByLabel('Lampiran').setInputFiles(['a.pdf', 'b.pdf']);
+await page.getByLabel('Lampiran').setInputFiles([]); // hapus file
+
+// Download file
+const downloadPromise = page.waitForEvent('download');
+await page.getByRole('button', { name: 'Export Excel' }).click();
+const download = await downloadPromise;
+await download.saveAs('./downloads/' + download.suggestedFilename());`
+          }
+        ]
+      },
+      {
+        id: "assertions",
+        title: "4. Assertions (expect) & Auto-Waiting",
+        items: [
+          {
+            title: "Daftar Lengkap Assertion Locator",
+            tag: "Expect",
+            desc: "Semua assertion di bawah otomatis menunggu (retry) hingga timeout tercapai.",
+            keywords: "expect toBeVisible toHaveText toHaveValue toBeEnabled toBeChecked",
+            code: `const el = page.locator('#status');
+
+await expect(el).toBeVisible();
+await expect(el).toBeHidden();
+await expect(el).toBeEnabled();
+await expect(el).toBeDisabled();
+await expect(el).toBeEditable();
+await expect(el).toBeChecked();
+await expect(el).toBeFocused();
+await expect(el).toBeEmpty();
+await expect(el).toHaveText('Sukses');
+await expect(el).toContainText('Suk');
+await expect(el).toHaveValue('100');
+await expect(el).toHaveAttribute('data-state', 'done');
+await expect(el).toHaveClass(/bg-green/);
+await expect(el).toHaveCount(3);`
+          },
+          {
+            title: "Assertion Halaman (URL, Title, Screenshot)",
+            tag: "Page Expect",
+            desc: "Validasi URL, judul tab, atau perbandingan visual screenshot.",
+            keywords: "toHaveURL toHaveTitle toHaveScreenshot visual testing",
+            code: `await expect(page).toHaveURL(/\\/dashboard/);
+await expect(page).toHaveTitle('Home - Aplikasi');
+
+// Visual regression test
+await expect(page).toHaveScreenshot('dashboard.png', {
+  maxDiffPixels: 100,
+});`
+          },
+          {
+            title: "Soft Assertions, Negasi & Polling",
+            tag: "Advanced",
+            desc: "Soft assertion tidak langsung menghentikan test jika gagal. Poll/toPass berguna untuk kondisi asinkron custom.",
+            keywords: "soft not poll toPass retry timeout",
+            code: `// Negasi
+await expect(page.getByText('Error')).not.toBeVisible();
+
+// Soft assertion (lanjut jalan meski gagal, dilaporkan di akhir)
+await expect.soft(page.locator('#nama')).toHaveText('Budi');
+await expect.soft(page.locator('#umur')).toHaveText('25');
+
+// Custom timeout per assertion
+await expect(page.locator('#hasil')).toBeVisible({ timeout: 15000 });
+
+// Polling nilai dari API/fungsi hingga cocok
+await expect.poll(async () => {
+  const res = await page.request.get('/api/status');
+  return res.status();
+}, { timeout: 10000 }).toBe(200);`
+          }
+        ]
+      },
+      {
+        id: "waits",
+        title: "5. Waits, Navigasi, Popup & Dialog",
+        items: [
+          {
+            title: "Menunggu Elemen, URL & Load State",
+            tag: "Wait",
+            desc: "Tunggu kondisi spesifik sebelum melanjutkan langkah berikutnya.",
+            keywords: "waitFor waitForURL waitForLoadState networkidle domcontentloaded",
+            code: `await page.goto('https://example.com');
+await page.waitForURL('**/dashboard');
+await page.waitForLoadState('domcontentloaded');
+
+// Tunggu elemen muncul atau hilang (misal spinner loading)
+await page.locator('.spinner').waitFor({ state: 'hidden' });
+await page.getByText('Data siap').waitFor({ state: 'visible' });`
+          },
+          {
+            title: "Menunggu Request / Response Network",
+            tag: "Network Wait",
+            desc: "Pastikan API selesai dipanggil setelah klik tombol sebelum lanjut assertion.",
+            keywords: "waitForResponse waitForRequest api fetch xhr",
+            code: `const responsePromise = page.waitForResponse(
+  res => res.url().includes('/api/orders') && res.status() === 200
+);
+await page.getByRole('button', { name: 'Muat Data' }).click();
+const response = await responsePromise;
+const data = await response.json();`
+          },
+          {
+            title: "Menangani Alert, Confirm & Prompt (Dialog)",
+            tag: "Dialog",
+            desc: "Pasang listener dialog SEBELUM aksi yang memicu alert/confirm.",
+            keywords: "dialog alert confirm prompt accept dismiss",
+            code: `page.once('dialog', async dialog => {
+  console.log(dialog.message());
+  await dialog.accept('Teks untuk prompt'); // atau dialog.dismiss()
+});
+
+await page.getByRole('button', { name: 'Hapus Data' }).click();`
+          },
+          {
+            title: "Tab Baru & Popup Window",
+            tag: "Popup",
+            desc: "Menangkap halaman/tab baru yang terbuka setelah klik link atau tombol.",
+            keywords: "popup new tab window context waitForEvent page",
+            code: `const popupPromise = page.waitForEvent('page');
+await page.getByRole('link', { name: 'Buka Tab Baru' }).click();
+const newTab = await popupPromise;
+await newTab.waitForLoadState();
+
+await expect(newTab).toHaveTitle(/Detail/);`
+          }
+        ]
+      },
+      {
+        id: "network-api",
+        title: "6. API Testing, Mocking & Auth State",
+        items: [
+          {
+            title: "API Testing dengan Fixture request",
+            tag: "API",
+            desc: "Kirim GET/POST/PUT/DELETE langsung tanpa membuka browser.",
+            keywords: "request get post put delete api testing toBeOK json",
+            code: `test('API test', async ({ request }) => {
+  const res = await request.post('/api/users', {
+    data: { name: 'Willem', role: 'QA' },
+    headers: { Authorization: 'Bearer token123' }
+  });
+
+  await expect(res).toBeOK();
+  const body = await res.json();
+  expect(body.name).toBe('Willem');
+});`
+          },
+          {
+            title: "Mocking / Intercept Network (page.route)",
+            tag: "Mock",
+            desc: "Ubah response API, blokir gambar/iklan, atau simulasi error 500 dari server.",
+            keywords: "route fulfill abort continue mock intercept",
+            code: `// Mock response JSON
+await page.route('**/api/products', async route => {
+  await route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify([{ id: 1, name: 'Produk Mock' }]),
+  });
+});
+
+// Blokir semua request gambar agar test lebih cepat
+await page.route('**/*.{png,jpg,jpeg}', route => route.abort());`
+          },
+          {
+            title: "Simpan & Pakai Ulang Session Login (storageState)",
+            tag: "Auth",
+            desc: "Login sekali, simpan cookie & localStorage ke file JSON, lalu pakai ulang di test lain.",
+            keywords: "storageState login auth session cookies localStorage",
+            code: `// 1. Simpan session setelah login
+await page.context().storageState({ path: 'playwright/.auth/user.json' });
+
+// 2. Pakai ulang di file test atau playwright.config.ts
+test.use({ storageState: 'playwright/.auth/user.json' });`
+          }
+        ]
+      },
+      {
+        id: "structure-cli",
+        title: "7. Struktur Test, Hooks, Debug & CLI",
+        items: [
+          {
+            title: "Struktur Test, Describe, Step & Hooks",
+            tag: "Structure",
+            desc: "Kelompokkan test dengan describe, bagi langkah dengan test.step, dan gunakan hooks.",
+            keywords: "test describe step beforeEach afterEach beforeAll afterAll skip only",
+            code: `test.describe('Fitur Login', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/login');
+  });
+
+  test('berhasil login', async ({ page }) => {
+    await test.step('Isi kredensial', async () => {
+      await page.getByLabel('Email').fill('user@test.com');
+      await page.getByLabel('Password').fill('123456');
+    });
+
+    await test.step('Klik masuk', async () => {
+      await page.getByRole('button', { name: 'Masuk' }).click();
+      await expect(page).toHaveURL(/dashboard/);
+    });
+  });
+});`
+          },
+          {
+            title: "Screenshot Manual & Debugging (pause)",
+            tag: "Debug",
+            desc: "Ambil screenshot full page atau elemen tertentu, dan hentikan eksekusi untuk inspeksi.",
+            keywords: "screenshot fullPage pause debug trace",
+            code: `// Screenshot halaman penuh
+await page.screenshot({ path: 'screenshots/full.png', fullPage: true });
+
+// Screenshot 1 elemen saja
+await page.locator('.chart').screenshot({ path: 'screenshots/chart.png' });
+
+// Pause eksekusi & buka Playwright Inspector
+await page.pause();`
+          },
+          {
+            title: "Perintah CLI Playwright Terpenting",
+            tag: "CLI",
+            desc: "Perintah terminal yang paling sering dipakai saat menjalankan dan debug test.",
+            keywords: "cli npx playwright test ui headed debug codegen report trace",
+            code: `npx playwright test                      # Jalankan semua test (headless)
+npx playwright test --ui                 # Buka UI Mode interaktif
+npx playwright test --headed             # Tampilkan jendela browser
+npx playwright test --project=chromium   # Khusus browser Chromium
+npx playwright test -g "berhasil login"  # Filter berdasarkan judul test
+npx playwright test --debug              # Jalankan dengan Inspector
+npx playwright codegen https://site.com  # Rekam aksi jadi kode otomatis
+npx playwright show-report               # Buka laporan HTML terakhir`
+          }
+        ]
+      }
+    ];
+
+    const contentEl = document.getElementById("content");
+    const filterBarEl = document.getElementById("filterBar");
+    const searchInput = document.getElementById("searchInput");
+    const resultStats = document.getElementById("resultStats");
+    const themeToggle = document.getElementById("themeToggle");
+    const themeLabel = document.getElementById("themeLabel");
+
+    let activeCategory = "all";
+    let searchQuery = "";
+
+    // Theme handling
+    const savedTheme = localStorage.getItem("pw_cheatsheet_theme") || "dark";
+    applyTheme(savedTheme);
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      themeLabel.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+      localStorage.setItem("pw_cheatsheet_theme", theme);
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    // Safe HTML escape + lightweight TS syntax highlighting
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function highlightTS(code) {
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(\/\/.*$|#.*$|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|\b(?:await|async|const|let|var|if|else|return|true|false|null|undefined|import|from|export|new|try|catch)\b|\b\d+\b|\b(?:page|expect|test|request|route|dialog|locator|frame|console)\b)/gm;
+
+      return escaped.replace(tokenRegex, (match) => {
+        if (match.startsWith("//") || match.startsWith("#")) {
+          return `<span class="tok-cmt">${match}</span>`;
+        }
+        if (match.startsWith("'") || match.startsWith('"') || match.startsWith("`")) {
+          return `<span class="tok-str">${match}</span>`;
+        }
+        if (/^\d+$/.test(match)) {
+          return `<span class="tok-num">${match}</span>`;
+        }
+        if (/^(page|expect|test|request|route|dialog|locator|frame|console)$/.test(match)) {
+          return `<span class="tok-fn">${match}</span>`;
+        }
+        return `<span class="tok-kw">${match}</span>`;
+      });
+    }
+
+    function renderFilters() {
+      const pills = [
+        { id: "all", label: "Semua Kategori" },
+        ...CHEATSHEET.map((sec) => ({ id: sec.id, label: sec.title.replace(/^\d+\.\s*/, "") }))
+      ];
+
+      filterBarEl.innerHTML = pills
+        .map(
+          (p) =>
+            `<button class="pill ${p.id === activeCategory ? "active" : ""}" data-cat="${p.id}" type="button">${p.label}</button>`
+        )
+        .join("");
+
+      filterBarEl.querySelectorAll(".pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderFilters();
+          renderContent();
+        });
+      });
+    }
+
+    function renderContent() {
+      const q = searchQuery.trim().toLowerCase();
+      let totalMatched = 0;
+      const sectionsHtml = [];
+
+      for (const sec of CHEATSHEET) {
+        if (activeCategory !== "all" && sec.id !== activeCategory) continue;
+
+        const filteredItems = sec.items.filter((item) => {
+          if (!q) return true;
+          const haystack = `${item.title} ${item.tag} ${item.desc} ${item.keywords} ${item.code}`.toLowerCase();
+          return haystack.includes(q);
+        });
+
+        if (filteredItems.length === 0) continue;
+        totalMatched += filteredItems.length;
+
+        const cardsHtml = filteredItems
+          .map((item, idx) => {
+            const rawId = `${sec.id}-${idx}`;
+            return `
+              <article class="card">
+                <div class="card-head">
+                  <h3 class="card-title">${escapeHtml(item.title)}</h3>
+                  <span class="card-tag">${escapeHtml(item.tag)}</span>
+                </div>
+                <p class="card-desc">${escapeHtml(item.desc)}</p>
+                <div class="code-wrap">
+                  <button class="copy-btn" type="button" data-copy-id="${rawId}">Copy</button>
+                  <pre><code id="code-${rawId}">${highlightTS(item.code)}</code></pre>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        sectionsHtml.push(`
+          <section class="section-block" id="${sec.id}">
+            <div class="section-header">
+              <h2 class="section-title">${escapeHtml(sec.title)}</h2>
+              <span class="section-count">${filteredItems.length} topik</span>
+            </div>
+            <div class="grid">${cardsHtml}</div>
+          </section>
+        `);
+      }
+
+      if (sectionsHtml.length === 0) {
+        contentEl.innerHTML = `
+          <div class="empty-state">
+            <h3>Tidak ada hasil untuk "${escapeHtml(searchQuery)}"</h3>
+            <p>Coba kata kunci lain seperti <code>editable</code>, <code>value</code>, <code>click</code>, <code>upload</code>, atau <code>route</code>.</p>
+          </div>
+        `;
+      } else {
+        contentEl.innerHTML = sectionsHtml.join("");
+      }
+
+      const totalAll = CHEATSHEET.reduce((acc, s) => acc + s.items.length, 0);
+      resultStats.textContent = q || activeCategory !== "all"
+        ? `Menampilkan ${totalMatched} dari ${totalAll} topik`
+        : `Total ${totalAll} topik lengkap siap pakai`;
+
+      // Bind copy buttons
+      contentEl.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const codeEl = document.getElementById(`code-${btn.dataset.copyId}`);
+          const text = codeEl ? codeEl.innerText : "";
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            // Fallback for older file:// contexts
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          btn.textContent = "Copied!";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = "Copy";
+            btn.classList.remove("copied");
+          }, 1400);
+        });
+      });
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderContent();
+    });
+
+    // Keyboard shortcut '/' to focus search, 'Escape' to clear
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === "Escape" && document.activeElement === searchInput) {
+        searchInput.value = "";
+        searchQuery = "";
+        searchInput.blur();
+        renderContent();
+      }
+    });
+
+    renderFilters();
+    renderContent();
+  </script>
+</body>
+</html>
